@@ -1,0 +1,8 @@
+{
+  "name": "Remix: St Joseph Gikumbo Finance Dashboard",
+  "description": "Financial tracking and ledger application for Saint Joseph Gikumbo Catholic Church Youths.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

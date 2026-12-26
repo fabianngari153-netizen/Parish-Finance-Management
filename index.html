@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>St Joseph Gikumbo Finance Dashboard</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind Play CDN with configuration -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Space Grotesk', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN Browser Script -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Styling adjustments for smooth glass transitions and glow backdrops */
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    
+    /* Neon glow effect shadows */
+    .glow-teal {
+      box-shadow: 0 0 25px rgba(20, 184, 166, 0.15);
+    }
+    .glow-indigo {
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.15);
+    }
+    .glow-rose {
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.15);
+    }
+
+    /* Hide standard scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Theme colors */
+    .theme-dark {
+      --bg-[#090d16]: #090d16;
+      --bg-card: #0c111e;
+      --border-color: rgba(51, 65, 85, 0.4);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    /* Custom graph trace paths */
+    .graph-path-deposits {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: drawTrace 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .graph-path-withdrawals {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: drawTrace 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation-delay: 0.2s;
+    }
+    @keyframes drawTrace {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Swing clock notifications icon animation */
+    @keyframes swing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(10deg); }
+      30% { transform: rotate(-10deg); }
+      45% { transform: rotate(5deg); }
+      60% { transform: rotate(-5deg); }
+      75% { transform: rotate(2deg); }
+    }
+    .animate-swing {
+      animation: swing 2s ease-in-out infinite;
+      transform-origin: top center;
+    }
+  </style>
+</head>
+
+<body class="bg-[#090d16] text-[#cbd5e1] min-h-screen flex flex-col relative transition-colors duration-300">
+
+  <!-- Interactive Splash Loader Screen -->
+  <div id="splash-loader" class="fixed inset-0 w-full h-full bg-[#0b0f19] z-[99999] flex flex-col justify-center items-center select-none transition-opacity duration-500">
+    <div class="relative flex items-center justify-center">
+      <div class="w-14 h-14 border-2 border-slate-800 border-t-teal-400 rounded-full animate-spin"></div>
+      <i data-lucide="landmark" class="w-5 h-5 text-teal-400 absolute animate-pulse"></i>
+    </div>
+    <div class="mt-5 text-xs font-bold text-slate-200 tracking-widest animate-pulse uppercase font-display">
+      Establishing Secure Ledger Connection...
+    </div>
+    <div class="mt-1 text-[10px] text-slate-500 font-mono">
+      Standalone Static Sync • Saint Joseph Gikumbo
+    </div>
+  </div>
+
+  <!-- Dynamic System Notification Center (Toasts) -->
+  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-[1000] flex flex-col gap-2 pointer-events-none select-none">
+    <!-- Notifications will insert here via JS -->
+  </div>
+
+  <!-- Ambient glowing decorative backgrounds -->
+  <div class="absolute top-[-5%] left-[10%] w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[140px] pointer-events-none"></div>
+  <div class="absolute bottom-[5%] right-[5%] w-[600px] h-[600px] bg-teal-500/10 rounded-full blur-[140px] pointer-events-none"></div>
+
+  <!-- --- MOBILE HEADER PANEL --- -->
+  <header class="md:hidden sticky top-0 z-50 bg-[#0c111e]/90 backdrop-blur-md border-b border-slate-800/60 px-4 py-3.5 flex justify-between items-center select-none">
+    <div class="flex items-center gap-2">
+      <div class="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-600 flex items-center justify-center font-black text-rose-100 text-xs shadow-md font-display">
+        SJ
+      </div>
+      <div>
+        <h1 class="text-xs font-extrabold text-white tracking-widest uppercase font-display">St Joseph</h1>
+        <p class="text-[8px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Parish Youth Statement</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="rotateThemeMode()" class="w-8.5 h-8.5 bg-slate-900 border border-slate-805 rounded-lg text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition">
+        <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+      </button>
+      <button onclick="toggleMobileMenu()" class="w-8.5 h-8.5 bg-slate-900 border border-slate-805 rounded-lg text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition">
+        <i data-lucide="menu" id="mobile-menu-icon" class="w-4.5 h-4.5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- --- MOBILE NAV DRAWER PANEL --- -->
+  <div id="mobile-drawer-menu" class="hidden md:hidden bg-[#0c111e] border-b border-slate-800/85 sticky top-[57px] z-40 p-4 flex flex-col gap-3 font-semibold transition-all">
+    <div class="text-[10px] uppercase font-black tracking-wider text-slate-500 mb-1">Select Section:</div>
+    
+    <div class="flex flex-col gap-2">
+      <button onclick="setActiveTab('dashboard')" id="mob-tab-dashboard" class="flex items-center justify-between p-3.5 rounded-2xl border transition-all text-left bg-teal-500/10 border-teal-500/30 text-teal-300">
+        <div class="flex items-center gap-3">
+          <i data-lucide="home" class="w-4.5 h-4.5"></i>
+          <div>
+            <span class="block text-xs font-black font-display text-white">Wallet Metrics</span>
+            <span class="block text-[9px] text-slate-500 mt-0.5 font-sans">Live Balance & Analytics</span>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+      </button>
+
+      <button onclick="setActiveTab('churches')" id="mob-tab-churches" class="flex items-center justify-between p-3.5 rounded-2xl border transition-all text-left bg-slate-950/40 border-slate-900 text-slate-400">
+        <div class="flex items-center gap-3">
+          <i data-lucide="landmark" class="w-4.5 h-4.5"></i>
+          <div>
+            <span class="block text-xs font-black font-display text-slate-200">Local Stations</span>
+            <span class="block text-[9px] text-slate-500 mt-0.5 font-sans">Sub-Parish Collections</span>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+      </button>
+
+      <button onclick="setActiveTab('other')" id="mob-tab-other" class="flex items-center justify-between p-3.5 rounded-2xl border transition-all text-left bg-slate-950/40 border-slate-900 text-slate-400">
+        <div class="flex items-center gap-3">
+          <i data-lucide="layers" class="w-4.5 h-4.5"></i>
+          <div>
+            <span class="block text-xs font-black font-display text-slate-200">Other Streams</span>
+            <span class="block text-[9px] text-slate-500 mt-0.5 font-sans">External Fundings</span>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+      </button>
+
+      <button onclick="setActiveTab('expenditures')" id="mob-tab-expenditures" class="flex items-center justify-between p-3.5 rounded-2xl border transition-all text-left bg-slate-950/40 border-slate-900 text-slate-400">
+        <div class="flex items-center gap-3">
+          <i data-lucide="coins" class="w-4.5 h-4.5"></i>
+          <div>
+            <span class="block text-xs font-black font-display text-slate-200">Audit Drawings</span>
+            <span class="block text-[9px] text-slate-500 mt-0.5 font-sans">Authorized Cash Out</span>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+      </button>
+    </div>
+
+    <!-- Active Fiscal Cycle inside mobile helper -->
+    <div class="flex justify-between items-center bg-slate-950 border border-slate-900/80 p-3.5 rounded-2xl mt-1.5 select-none">
+      <span class="text-xs font-black text-slate-400 flex items-center gap-2">
+        <i data-lucide="calendar" class="w-4 h-4 text-purple-400"></i>
+        Fiscal Cycle:
+      </span>
+      <select onchange="setSelectedYear(this.value)" id="mobile-year-select" class="bg-transparent text-teal-400 border-none font-extrabold outline-none focus:ring-0 text-xs text-right pr-2 cursor-pointer">
+        <!-- Dyn. options -->
+      </select>
+    </div>
+
+    <!-- Acoustics Indicator toggle -->
+    <div class="flex justify-between items-center bg-slate-950 border border-slate-900/80 p-3.5 rounded-2xl select-none">
+      <span class="text-xs font-black text-slate-400 flex items-center gap-2">
+        <i data-lucide="volume-2" class="w-4 h-4 text-teal-400"></i>
+        Acoustic Feedback:
+      </span>
+      <button onclick="toggleAudioMute()" id="mobile-mute-toggle" class="px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all bg-teal-500/10 border border-teal-500/20 text-teal-300">
+        On
+      </button>
+    </div>
+
+    <!-- Launch Administrative security modal -->
+    <button onclick="openAdministration()" class="w-full py-4 bg-gradient-to-r from-teal-500 to-indigo-600 text-slate-950 font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 mt-1.5">
+      <i data-lucide="shield" class="w-4.5 h-4.5"></i>
+      Administrative Vault
+    </button>
+  </div>
+
+  <!-- --- MAIN MASTER DESKTOP WRAPPER GAPS --- -->
+  <div class="flex-1 flex max-w-[1400px] w-full mx-auto md:p-6 lg:p-8 gap-6 md:gap-8 min-h-0 select-none">
+
+    <!-- DESKTOP LEFT SIDEBAR -->
+    <aside class="hidden md:flex flex-col w-[290px] bg-[#0c111e]/80 border border-[#1e293b]/60 rounded-[32px] p-6 shrink-0 shadow-2xl backdrop-blur-md justify-between select-none">
+      <div class="flex flex-col gap-6">
+        
+        <!-- App icon and Gikumbo Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-400 to-indigo-600 flex items-center justify-center font-black text-rose-100 text-sm shadow-xl font-display">
+            SJ
+          </div>
+          <div>
+            <h1 class="text-sm font-black text-white tracking-widest uppercase leading-none font-display">ST. JOSEPH</h1>
+            <p class="text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mt-1.5">Gikumbo Parish Youth</p>
+          </div>
+        </div>
+
+        <!-- Fiscal cycle selector dropdown -->
+        <div class="bg-slate-950 border border-slate-900 p-3.5 rounded-2xl flex flex-col gap-1.5">
+          <label class="text-[8.5px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+            <span>Active Fiscal Cycle</span>
+          </label>
+          <select id="desktop-year-select" onchange="setSelectedYear(this.value)" class="w-full bg-[#111827] border border-slate-800 p-2 rounded-xl text-xs font-black text-teal-400 cursor-pointer outline-none focus:outline-none">
+            <!-- Dyn. Options -->
+          </select>
+        </div>
+
+        <!-- Navigation menus -->
+        <nav class="flex flex-col gap-1.5">
+          <span class="text-[8.5px] font-black uppercase text-slate-500 tracking-widest mb-1 px-1">WORKSPACE PAGES</span>
+          
+          <button id="tab-btn-dashboard" onclick="setActiveTab('dashboard')" class="group w-full p-3.5 rounded-2xl border transition-all duration-200 flex items-center gap-3 text-left bg-gradient-to-r from-teal-500/10 to-indigo-500/5 border-teal-500/40 text-teal-300 shadow-md">
+            <i data-lucide="home" class="w-5 h-5 text-teal-400 transition-transform duration-200 group-hover:scale-110"></i>
+            <div>
+              <span class="block text-xs font-black tracking-tight font-display text-white">Wallet Metrics</span>
+              <span class="block text-[9px] text-[#5b6e82] group-hover:text-slate-400 leading-none mt-0.5 font-sans">Live Balance & Analytics</span>
+            </div>
+          </button>
+
+          <button id="tab-btn-churches" onclick="setActiveTab('churches')" class="group w-full p-3.5 rounded-2xl border transition-all duration-200 flex items-center gap-3 text-left border-transparent bg-transparent hover:border-slate-800/40 text-slate-400 hover:text-slate-200 hover:bg-slate-950/40">
+            <i data-lucide="landmark" class="w-5 h-5 text-slate-500 transition-transform duration-200 group-hover:scale-110"></i>
+            <div>
+              <span class="block text-xs font-black tracking-tight font-display">Local Stations</span>
+              <span class="block text-[9px] text-[#5b6e82] group-hover:text-slate-400 leading-none mt-0.5 font-sans">Sub-Parish Collections</span>
+            </div>
+          </button>
+
+          <button id="tab-btn-other" onclick="setActiveTab('other')" class="group w-full p-3.5 rounded-2xl border transition-all duration-200 flex items-center gap-3 text-left border-transparent bg-transparent hover:border-slate-800/40 text-slate-400 hover:text-slate-200 hover:bg-slate-950/40">
+            <i data-lucide="layers" class="w-5 h-5 text-slate-500 transition-transform duration-200 group-hover:scale-110"></i>
+            <div>
+              <span class="block text-xs font-black tracking-tight font-display">Other Streams</span>
+              <span class="block text-[9px] text-[#5b6e82] group-hover:text-slate-400 leading-none mt-0.5 font-sans">External Fundings</span>
+            </div>
+          </button>
+
+          <button id="tab-btn-expenditures" onclick="setActiveTab('expenditures')" class="group w-full p-3.5 rounded-2xl border transition-all duration-200 flex items-center gap-3 text-left border-transparent bg-transparent hover:border-slate-800/40 text-slate-400 hover:text-slate-200 hover:bg-slate-950/40">
+            <i data-lucide="coins" class="w-5 h-5 text-slate-500 transition-transform duration-200 group-hover:scale-110"></i>
+            <div>
+              <span class="block text-xs font-black tracking-tight font-display">Audit Drawings</span>
+              <span class="block text-[9px] text-[#5b6e82] group-hover:text-slate-400 leading-none mt-0.5 font-sans">Authorized Cash Out</span>
+            </div>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Left Sidebar Footer Controls -->
+      <div class="flex flex-col gap-4">
+        
+        <!-- Live Available Quick Cash Capsule -->
+        <div class="bg-indigo-950/45 p-4 border border-indigo-500/10 rounded-2xl">
+          <span class="text-[8.5px] font-black text-slate-400 uppercase tracking-widest leading-none block">CUMULATIVE NET FUNDS</span>
+          <div id="sidebar-cumulative-balance" class="text-base font-black text-white mt-1.5 font-mono">
+            KSh 0.00
+          </div>
+          <div class="flex justify-between items-center text-[8.5px] mt-2 font-black text-slate-500 uppercase tracking-wider border-t border-slate-900 pt-2 leading-none">
+            <span id="sidebar-capsule-received">Rec: 0.00</span>
+            <span id="sidebar-capsule-spent">Spent: 0.00</span>
+          </div>
+        </div>
+
+        <!-- Mute/Sound and Theme switches slider -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="rotateThemeMode()" class="p-2.5 bg-slate-950 border border-slate-850 rounded-xl text-slate-400 hover:text-white flex flex-col items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider hover:border-slate-700 cursor-pointer">
+            <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+            <span id="sidebar-theme-label">Cosmos</span>
+          </button>
+
+          <button onclick="toggleAudioMute()" id="desktop-mute-btn" class="p-2.5 border rounded-xl flex flex-col items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider hover:border-slate-750 cursor-pointer bg-teal-500/10 border-teal-500/20 text-teal-300">
+            <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400 animate-bounce"></i>
+            <span>Acoustics</span>
+          </button>
+        </div>
+
+        <!-- Launch Security Drawer Admin Key -->
+        <button onclick="openAdministration()" class="w-full py-3.5 bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-slate-950 font-black rounded-2xl transition-transform hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer shadow-lg text-xs uppercase tracking-wider font-display">
+          <i data-lucide="shield" class="w-4.5 h-4.5"></i>
+          <span>Administrative Vault</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKING VIEWPORTS FRAME -->
+    <main class="flex-1 flex flex-col gap-5 min-w-0" id="main-viewports">
+
+      <!-- Desktop top bar clock and synchronizations info -->
+      <div class="hidden md:flex justify-between items-center bg-[#0c111e]/40 p-4 border border-[#1e293b]/50 rounded-3xl backdrop-blur-sm shadow-sm select-none">
+        <div class="flex items-center gap-4.5 text-xs font-semibold">
+          <div class="flex items-center gap-1.5 text-slate-400">
+            <i data-lucide="activity" class="w-4 h-4 text-emerald-400 animate-pulse"></i>
+            <span>Local DB Pipeline:</span>
+            <span class="text-emerald-400 font-extrabold uppercase tracking-wider">● ONLINE INTEGRATED</span>
+          </div>
+          <span class="text-slate-700 font-light">•</span>
+          <div class="flex items-center gap-1.5 text-slate-400">
+            <i data-lucide="clock" class="w-4 h-4 text-slate-500"></i>
+            <span>Gikumbo Local Time:</span>
+            <strong id="desktop-sync-clock" class="text-white font-mono leading-none">15:24</strong>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[9.5px] font-black text-slate-400 uppercase tracking-widest bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-900">
+            Administrator Node Active
+          </span>
+          <div class="w-8 h-8 rounded-full bg-slate-950 border border-slate-900 flex items-center justify-center text-indigo-400 shadow-md">
+            <i data-lucide="bell" class="w-4 h-4 animate-swing"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- --- PAGE VIEW 1: DASHBOARD --- -->
+      <div id="page-dashboard" class="flex flex-col gap-5 select-none transition-all duration-300">
+        
+        <!-- Greeting Title Block -->
+        <div class="flex justify-between items-center bg-[#0c111e]/60 p-4 border border-slate-900 rounded-3xl shadow-sm">
+          <div>
+            <div class="flex items-center gap-1.5 text-[9.5px] font-bold text-[#60a5fa] uppercase tracking-widest">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              <span>Active Section • Parish Statement</span>
+            </div>
+            <h2 class="text-lg font-black font-display text-white mt-1">Youth Ledger Dashboard</h2>
+          </div>
+
+          <!-- Micro year switcher inside dashboard header -->
+          <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-900 px-3 py-2 rounded-2xl text-xs font-black text-teal-400">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i>
+            <select id="dashboard-year-select" onchange="setSelectedYear(this.value)" class="bg-transparent text-teal-400 font-extrabold cursor-pointer border-none outline-none focus:ring-0 text-xs pr-1">
+              <!-- Dyn. options -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Google-pay inspired wallet total net available card -->
+        <div class="relative bg-gradient-to-br from-slate-900 to-indigo-950 border border-indigo-500/10 p-6 rounded-[32px] shadow-2xl overflow-hidden group">
+          <div class="absolute top-[-30px] right-[-30px] w-28 h-28 bg-indigo-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform"></div>
+          
+          <div class="flex justify-between items-center text-xs text-slate-400 font-semibold uppercase tracking-wider">
+            <span>Available Net Funds (Active Cycle)</span>
+            <i data-lucide="activity" class="w-4 h-4 text-emerald-400 animate-pulse"></i>
+          </div>
+
+          <div id="dashboard-live-balance" class="text-3.5xl font-black text-white mt-4 tracking-tighter font-mono">
+            KSh 0.00
+          </div>
+
+          <div class="flex items-center gap-2 mt-4 text-[9px] font-black text-slate-300 uppercase bg-[#090d16]/50 w-fit px-3 py-1.5 rounded-full border border-slate-800">
+            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span>
+            <span>Unrestricted administrative drawing access</span>
+          </div>
+        </div>
+
+        <!-- Analytical quick boxes cards grid -->
+        <div class="grid grid-cols-3 gap-3.5">
+          
+          <div class="bg-slate-900 border border-slate-800/80 p-4.5 rounded-3xl flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-1.5 text-[9px] font-black text-emerald-400 uppercase tracking-widest">
+                <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+                <span>Received Collections</span>
+              </div>
+              <div id="dashboard-total-deposits" class="text-lg font-black text-white mt-1.5 font-mono">KSh 0.00</div>
+            </div>
+            <p class="text-[9px] text-[#5b6e82] font-semibold mt-2 underline cursor-pointer hover:text-slate-300" onclick="setActiveTab('churches')">Station breakdowns</p>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800/80 p-4.5 rounded-3xl flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-1.5 text-[9px] font-black text-purple-400 uppercase tracking-widest">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span>Other Streams</span>
+              </div>
+              <div id="dashboard-total-streams" class="text-lg font-black text-white mt-1.5 font-mono">KSh 0.00</div>
+            </div>
+            <p class="text-[9px] text-[#5b6e82] font-semibold mt-2 underline cursor-pointer hover:text-slate-300" onclick="setActiveTab('other')">External fund ledger</p>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800/80 p-4.5 rounded-3xl flex flex-col justify-between" id="dashboard-spent-box">
+            <div>
+              <div class="flex items-center gap-1.5 text-[9px] font-black text-rose-400 uppercase tracking-widest">
+                <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+                <span>Audit Spendings</span>
+              </div>
+              <div id="dashboard-total-spent" class="text-lg font-black text-rose-100 mt-1.5 font-mono">KSh 0.00</div>
+            </div>
+            <p class="text-[9px] text-[#5b6e82] font-semibold mt-2 underline cursor-pointer hover:text-slate-300" onclick="setActiveTab('expenditures')">Review spent logs</p>
+          </div>
+
+        </div>
+
+        <!-- Premium SVG Area graph for financial year visual tracking trends -->
+        <div class="bg-slate-900/60 border border-slate-800/60 p-5 rounded-[32px] shadow-sm flex flex-col gap-4">
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="text-xs font-black text-white uppercase tracking-wider font-display">Timeline Trends (Active Cycle)</h3>
+              <p class="text-[9px] text-slate-500 mt-0.5">Rolling deposits (teal) vs drawing disbursements (amber)</p>
+            </div>
+            <div class="flex items-center gap-3.5 text-[9px] font-black uppercase tracking-wider">
+              <span class="flex items-center gap-1.5 text-teal-400"><span class="w-2 h-2 rounded-full bg-teal-400"></span>Incomings</span>
+              <span class="flex items-center gap-1.5 text-amber-500"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Outgoings</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Responsive SVG Container -->
+          <div class="w-full h-32 flex items-center justify-center bg-slate-950 p-2.5 rounded-2xl relative" id="chart-svg-container">
+            <!-- SVG will be dynamically generated by Javascript -->
+          </div>
+        </div>
+
+        <!-- Dynamic completion tracking target slider bar -->
+        <div class="bg-slate-900 border border-slate-800/80 p-5 rounded-[32px] flex flex-col gap-3">
+          <div class="flex justify-between items-center text-xs">
+            <div>
+              <h4 class="font-black text-[#cbd5e1] uppercase tracking-wider text-[11px] font-display">Parish Collections Progress Target</h4>
+              <p class="text-[9px] text-slate-500 mt-0.5" id="dashboard-target-description">Fulfilling target: KSh 350,000</p>
+            </div>
+            <span class="font-bold text-teal-400 font-mono text-[11px]" id="dashboard-progress-percent-badge">0% Complete</span>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
+            <div id="dashboard-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="flex justify-between text-[9px] font-extrabold uppercase text-slate-500 tracking-wider">
+            <span>Collected: KSh <strong id="dashboard-progress-collected" class="text-white font-mono">0</strong></span>
+            <span>Target: KSh 350,000</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- --- PAGE VIEW 2: LOCAL STATIONS --- -->
+      <div id="page-churches" class="hidden flex flex-col gap-5 select-none transition-all duration-300">
+        
+        <!-- Search and Sort container header -->
+        <div class="flex flex-col bg-[#0c111e]/60 p-4.5 border border-slate-850 rounded-[32px] gap-4">
+          
+          <div class="relative w-full">
+            <i data-lucide="search" class="absolute left-3.5 top-3 w-4.5 h-4.5 text-slate-500"></i>
+            <input id="church-search-input" oninput="triggerChurchSearchFilter()" type="text" placeholder="Search local station..." class="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-850 rounded-xl text-xs font-semibold focus:outline-none focus:border-teal-500 text-slate-100 placeholder-slate-500">
+          </div>
+
+          <!-- Sorting selectors chips -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs font-bold">
+            <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest shrink-0">Sort By:</span>
+            
+            <button onclick="sortChurchesBy('name')" id="sort-chip-name" class="px-3.5 py-1.5 rounded-full border text-[10px] uppercase font-black tracking-wider transition-all flex items-center gap-1.5 cursor-pointer bg-teal-500/15 border-teal-500/30 text-teal-300">
+              Name
+            </button>
+            <button onclick="sortChurchesBy('progress')" id="sort-chip-progress" class="px-3.5 py-1.5 rounded-full border text-[10px] uppercase font-black tracking-wider transition-all flex items-center gap-1.5 cursor-pointer bg-slate-950 border-slate-800 text-slate-400">
+              Completion
+            </button>
+            <button onclick="sortChurchesBy('target')" id="sort-chip-target" class="px-3.5 py-1.5 rounded-full border text-[10px] uppercase font-black tracking-wider transition-all flex items-center gap-1.5 cursor-pointer bg-slate-950 border-slate-800 text-slate-400">
+              Target Size
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Stations list grids container -->
+        <div id="churches-cards-grid" class="flex flex-col gap-3.5">
+          <!-- Dyn. church cards will list here -->
+        </div>
+
+      </div>
+
+      <!-- --- PAGE VIEW 3: OTHER STREAMS --- -->
+      <div id="page-other" class="hidden flex flex-col gap-5 select-none transition-all duration-300">
+        
+        <div class="flex justify-between items-center bg-[#0c111e]/60 p-4 border border-slate-900 rounded-3xl">
+          <div>
+            <h3 class="text-xs font-black text-[#8b5cf6] uppercase tracking-wider font-display">Special External Funds</h3>
+            <p class="text-[9px] text-slate-500 mt-0.5">Cumulative Harambee initiatives and donations</p>
+          </div>
+          <span class="text-xs font-black bg-slate-950 px-3 py-1.5 text-slate-300 border border-slate-850 rounded-xl font-mono" id="other-funds-counter">0 Streams</span>
+        </div>
+
+        <!-- Table list stream cards -->
+        <div class="flex flex-col gap-3" id="other-sources-list-container">
+          <!-- Dyn. external source cards -->
+        </div>
+
+      </div>
+
+      <!-- --- PAGE VIEW 4: AUDIT DRAWINGS --- -->
+      <div id="page-expenditures" class="hidden flex flex-col gap-5 select-none transition-all duration-300">
+        
+        <div class="flex justify-between items-center bg-[#0c111e]/60 p-4 border border-slate-900 rounded-3xl">
+          <div>
+            <h3 class="text-xs font-black text-rose-400 uppercase tracking-wider font-display">Audit Spent Drawings</h3>
+            <p class="text-[9px] text-slate-500 mt-0.5">Tracked cash-out items and Parish youth spendings</p>
+          </div>
+          <span class="text-xs font-black bg-slate-950 px-3 py-1.5 text-rose-300 border border-slate-850 rounded-xl font-mono" id="withdrawals-counter font-mono">0 Logged spent drawings</span>
+        </div>
+
+        <!-- Spent drawings list cards -->
+        <div class="flex flex-col gap-3" id="withdrawals-list-container">
+          <!-- Dyn drawing records -->
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- --- SECURE ADMINISTRATIVE VAULT SLIDE OUT PANEL --- -->
+  <div id="admin-vault-modal" class="hidden fixed inset-0 z-[1000] bg-slate-950/80 backdrop-blur-md flex justify-end transition-opacity duration-300 select-none">
+    
+    <!-- Modal interior sheet -->
+    <div class="w-full max-w-lg bg-[#0c111e] h-full border-l border-slate-800 shadow-[0_0_50px_rgba(0,0,0,0.8)] p-6 overflow-y-auto flex flex-col relative select-none">
+      
+      <!-- Close modal button -->
+      <button onclick="closeAdministration()" class="absolute top-5 right-5 w-9 h-9 bg-slate-950 hover:bg-slate-900 rounded-full border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+        <i data-lucide="x" class="w-4.5 h-4.5"></i>
+      </button>
+
+      <!-- Vault Locking Screen View -->
+      <div id="vault-auth-view" class="flex-1 flex flex-col justify-center items-center gap-6 py-10">
+        <div class="w-16 h-16 rounded-3xl bg-rose-500/10 border-2 border-rose-500/25 flex items-center justify-center text-rose-500 animate-pulse glow-rose">
+          <i data-lucide="lock" class="w-8 h-8"></i>
+        </div>
+        
+        <div class="text-center max-w-xs">
+          <h3 class="text-lg font-black font-display text-white tracking-tight uppercase">Administrative Key</h3>
+          <p class="text-[10px] text-slate-500 mt-1 uppercase font-bold tracking-wider">Credential Verification required to unlock transactions logs, configurations and ledger audits</p>
+        </div>
+
+        <!-- Password Verify Input block -->
+        <div class="w-full max-w-xs flex flex-col gap-3">
+          <input id="vault-pass-input" type="password" placeholder="Enter Secure Passkey..." class="w-full text-center tracking-widest uppercase py-3 bg-slate-950 border border-slate-800 rounded-2xl text-sm font-black focus:outline-none focus:border-rose-500 text-white placeholder-slate-600">
+          <p id="vault-auth-error" class="hidden text-rose-400 text-[10px] font-black uppercase text-center mt-0.5 tracking-wider"></p>
+          <button onclick="verifyVaultAuthentication()" class="w-full py-3.5 bg-gradient-to-r from-teal-500 to-indigo-600 text-slate-950 font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 mt-1 cursor-pointer">
+            <i data-lucide="file-key-2" class="w-4 h-4"></i>
+            Unlock Vault
+          </button>
+        </div>
+
+        <div class="absolute bottom-6 text-[9px] text-slate-500 font-mono text-center uppercase tracking-widest select-none">
+          Saint Joseph Gikumbo • System Master Override active
+        </div>
+      </div>
+
+      <!-- Authenticated Administrative View Workspace -->
+      <div id="vault-workspace-view" class="hidden flex-1 flex flex-col gap-6 py-4">
+        
+        <!-- Welcome banner -->
+        <div class="bg-gradient-to-r from-teal-500/5 to-indigo-500/5 border border-teal-500/35 p-4 rounded-3xl shrink-0 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-500/20 text-teal-400 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-black text-white font-display uppercase tracking-wider">Executive Ledger Connected</h4>
+            <p class="text-[9px] text-teal-400 font-bold uppercase tracking-wider mt-0.5" id="vault-user-role">Role: System Administrator</p>
+          </div>
+        </div>
+
+        <!-- Admin Navigation Accordions Tabs selectors -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5 no-scrollbar shrink-0 select-none text-[10px] font-black uppercase">
+          <button onclick="setAdminSubTab('deposit')" id="admin-tab-deposit" class="px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer text-teal-300 border-teal-500/30 bg-teal-500/10">
+            Log Coll.
+          </button>
+          <button onclick="setAdminSubTab('other')" id="admin-tab-other" class="px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer text-slate-400 border-slate-800 bg-slate-950">
+            Log Stream
+          </button>
+          <button onclick="setAdminSubTab('withdrawal')" id="admin-tab-withdrawal" class="px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer text-slate-400 border-slate-800 bg-slate-950">
+            Log spent (drawn)
+          </button>
+          <button onclick="setAdminSubTab('audits')" id="admin-tab-audits" class="px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer text-slate-400 border-slate-800 bg-slate-950">
+            Audits & Delete
+          </button>
+          <button onclick="setAdminSubTab('configs')" id="admin-tab-configs" class="px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer text-slate-400 border-slate-800 bg-slate-950">
+            Configs
+          </button>
+        </div>
+
+        <!-- Divider -->
+        <div class="h-px bg-slate-800"></div>
+
+        <!-- Dynamic form areas -->
+        <div class="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto no-scrollbar">
+          
+          <!-- SUBTAB: Log dynamic church collection deposit -->
+          <form id="admin-form-deposit" onsubmit="handleFormSubmitDeposit(event)" class="flex flex-col gap-4">
+            <h4 class="text-[11px] font-black text-rose-400 uppercase tracking-wider font-display">Log Parish Station Collection</h4>
+            
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Parish station location</label>
+              <select id="form-dep-church" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none">
+                <!-- Dyn. churches list -->
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Cash Amount Collected (KSh)</label>
+              <input id="form-dep-amount" type="number" min="1" required placeholder="e.g. 50000" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Date Collected</label>
+              <input id="form-dep-date" type="date" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Verified By (Parish Official)</label>
+              <input id="form-dep-officer" type="text" required placeholder="e.g. Chairperson, Patron, Fr. Benedictus" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-350 outline-none focus:border-indigo-500">
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-teal-500 text-slate-950 font-black rounded-2xl transition hover:bg-teal-400 text-xs uppercase tracking-wider flex items-center justify-center gap-2 mt-2">
+              <i data-lucide="plus" class="w-4.5 h-4.5"></i>
+              Post Collection Record
+            </button>
+          </form>
+
+          <!-- SUBTAB: Log special project income stream -->
+          <form id="admin-form-other" onsubmit="handleFormSubmitOther(event)" class="hidden flex flex-col gap-4">
+            <h4 class="text-[11px] font-black text-rose-400 uppercase tracking-wider font-display">Log Special Project stream</h4>
+            
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Stream Source / Project Action</label>
+              <input id="form-oth-name" type="text" required placeholder="e.g. General Harambee, Tee-Shirt sales..." class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Total Value Received (KSh)</label>
+              <input id="form-oth-amount" type="number" min="1" required placeholder="e.g. 150000" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Receipt Date</label>
+              <input id="form-oth-date" type="date" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none">
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-purple-500 text-slate-950 font-black rounded-2xl transition hover:bg-purple-400 text-xs uppercase tracking-wider flex items-center justify-center gap-2 mt-2">
+              <i data-lucide="plus" class="w-4.5 h-4.5"></i>
+              Post Special Source Record
+            </button>
+          </form>
+
+          <!-- SUBTAB: Log Authorized cash out drawing -->
+          <form id="admin-form-withdrawal" onsubmit="handleFormSubmitWithdrawal(event)" class="hidden flex flex-col gap-4">
+            <h4 class="text-[11px] font-black text-rose-400 uppercase tracking-wider font-display">Log (Issue) Authorized spendings</h4>
+            
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Spends Drawing Amount (KSh)</label>
+              <input id="form-with-amount" type="number" min="1" required placeholder="e.g. 50000" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Spend Item / Purpose Description</label>
+              <input id="form-with-purpose" type="text" required placeholder="e.g. Catechist vestments purchase..." class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none font-display">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Executive Approver Official</label>
+              <input id="form-with-officer" type="text" required placeholder="e.g. Parish priest Fr. Benedictus, Youth Patron" class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-350 outline-none focus:border-rose-500">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9px] font-extrabold uppercase text-slate-500 text-left">Release Date</label>
+              <input id="form-with-date" type="date" required class="w-full bg-slate-950 border border-slate-800 p-3 rounded-2xl text-xs font-semibold text-slate-200 outline-none font-sans">
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-rose-500 text-slate-100 font-black rounded-2xl transition hover:bg-rose-400 text-xs uppercase tracking-wider flex items-center justify-center gap-2 mt-2">
+              <i data-lucide="plus" class="w-4.5 h-4.5"></i>
+              Defray Ledger Drawing
+            </button>
+          </form>
+
+          <!-- SUBTAB: Database Auditing Tracker List with Delete key -->
+          <div id="admin-form-audits" class="hidden flex flex-col gap-4">
+            <div class="flex justify-between items-center bg-slate-950 border border-slate-900 p-3 rounded-2xl select-none mb-1 text-[10px] uppercase font-black tracking-widest text-[#94a3b8]">
+              <span class="text-rose-400">Ledger Auditing Desk</span>
+              <span>All Logs</span>
+            </div>
+
+            <!-- Inner audits tabs sub navigation chips -->
+            <div class="grid grid-cols-3 gap-1.5 max-w-sm border-b border-slate-850 pb-2 text-[8px] uppercase font-bold tracking-widest text-center select-none">
+              <button onclick="setAuditSubData('deposits')" id="audit-sub-deposits" class="py-1 rounded bg-teal-500/10 text-teal-300 font-black">
+                Station Colls.
+              </button>
+              <button onclick="setAuditSubData('other')" id="audit-sub-other" class="py-1 rounded bg-slate-950 text-slate-400">
+                Special Streams
+              </button>
+              <button onclick="setAuditSubData('withdrawals')" id="audit-sub-withdrawals" class="py-1 rounded bg-slate-950 text-slate-400">
+                Audit drawings
+              </button>
+            </div>
+
+            <!-- Table items wrapper list -->
+            <div id="audit-list-table-body" class="flex flex-col gap-2">
+              <!-- Dyn. deletable records list populated by Javascript -->
+            </div>
+          </div>
+
+          <!-- SUBTAB: Configurations options -->
+          <div id="admin-form-configs" class="hidden flex flex-col gap-5 text-left">
+            <h4 class="text-[11px] font-black text-rose-400 uppercase tracking-wider font-display">System Setup Panel</h4>
+            
+            <!-- Create new Year Section -->
+            <div class="bg-slate-950 border border-slate-900 p-4.5 rounded-3xl flex flex-col gap-3">
+              <h5 class="text-[10px] font-black uppercase text-indigo-400 tracking-wider">Initialize New Fiscal Timeline</h5>
+              <div class="flex gap-2">
+                <input id="cfg-year-input" type="text" placeholder="e.g. FY 2027/2028" class="flex-1 bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-xs font-extrabold text-white outline-none">
+                <button onclick="addNewFiscalYear()" class="bg-indigo-600 hover:bg-indigo-500 text-xs text-white font-black px-4 py-2 rounded-xl uppercase tracking-wider">Add</button>
+              </div>
+            </div>
+
+            <!-- Change Assistant Security Key -->
+            <div class="bg-slate-950 border border-slate-900 p-4.5 rounded-3xl flex flex-col gap-3">
+              <h5 class="text-[10px] font-black uppercase text-purple-400 tracking-wider">Change Assistant Security Key</h5>
+              <div class="flex gap-2">
+                <input id="cfg-pass-input" type="text" placeholder="New digital passcode..." class="flex-1 bg-slate-900 border border-slate-800 p-2.5 rounded-xl text-xs font-extrabold text-white outline-none">
+                <button onclick="updateAssistantPrivateKey()" class="bg-purple-600 hover:bg-purple-500 text-xs text-white font-black px-4 py-2 rounded-xl uppercase tracking-wider">Update</button>
+              </div>
+            </div>
+
+            <!-- Absolute Purge database options -->
+            <div id="cfg-master-purge-container" class="hidden bg-rose-500/5 border border-rose-500/20 p-4.5 rounded-3xl flex flex-col gap-3">
+              <h5 class="text-[10px] font-black uppercase text-rose-400 tracking-wider flex items-center gap-1.5">
+                <i data-lucide="shield-alert" class="w-4.5 h-4.5"></i>
+                Master Destructive Purge Actions
+              </h5>
+              <p class="text-[9px] text-slate-500 leading-relaxed uppercase font-bold">This triggers an absolute override clean of ledger accounts, setting churches back to factory values. Confirm?</p>
+              <button onclick="triggerAbsoluteLedgerPurge()" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-xs text-rose-100 font-black rounded-xl uppercase tracking-wider">
+                Reset and Repopulate Ledger
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- --- JAVASCRIPT STATE ENGINE CORE --- -->
+  <script>
+    // System variables and Initial states
+    let appState = {
+      activeTab: 'dashboard',
+      selectedYear: 'FY 2026/2027',
+      theme: 'dark',
+      soundEnabled: true,
+      isManagementOpen: false,
+      isMobileMenuOpen: false,
+      isAdminAuthenticated: false,
+      isMasterUser: false,
+      adminActiveSubTab: 'deposit', // deposit, other, withdrawal, configs, audits
+      auditSubData: 'deposits',      // deposits, other, withdrawals
+      churches: [],
+      deposits: [],
+      otherSources: [],
+      withdrawals: [],
+      financialYears: [],
+      assistantPassword: '1234',
+      masterPassword: '@Fabian'
+    };
+
+    // Initialize State from Local Storage or Seeding default items
+    function seedFactoryDatabase() {
+      // Setup Years
+      const defaultYears = ["FY 2026/2027", "FY 2025/2026", "FY 2024/2025"];
+      localStorage.setItem('gikumbo_financialYears', JSON.stringify(defaultYears));
+
+      // Setup Churches
+      const defaultChurches = [
+        { id: 'station-gk', church_name: 'Gikumbo', target_amount: 120000 },
+        { id: 'station-gt', church_name: 'Gathaithi', target_amount: 90000 },
+        { id: 'station-kh', church_name: 'Kiaruhiu', target_amount: 80000 },
+        { id: 'station-mt', church_name: 'Muthinga', target_amount: 110000 }
+      ];
+      localStorage.setItem('gikumbo_churches', JSON.stringify(defaultChurches));
+
+      // Setup Deposits (Stations)
+      const defaultDeposits = [
+        // FY 2026/2027 Incomings (Collections)
+        { id: 'dep-a1', church_id: 'station-gk', church_name: 'Gikumbo', amount_paid: 45000, date_paid: '2026-01-15', verified_by: 'Fr. Benedict', financial_year: 'FY 2026/2027' },
+        { id: 'dep-a2', church_id: 'station-gt', church_name: 'Gathaithi', amount_paid: 35000, date_paid: '2026-02-10', verified_by: 'Chairperson', financial_year: 'FY 2026/2027' },
+        { id: 'dep-a3', church_id: 'station-kh', church_name: 'Kiaruhiu', amount_paid: 25000, date_paid: '2026-03-05', verified_by: 'Treasurer', financial_year: 'FY 2026/2027' },
+        { id: 'dep-a4', church_id: 'station-mt', church_name: 'Muthinga', amount_paid: 60000, date_paid: '2026-02-28', verified_by: 'Patron', financial_year: 'FY 2026/2027' },
+        
+        // FY 2025/2026 Incomings (Collections)
+        { id: 'dep-b1', church_id: 'station-gk', church_name: 'Gikumbo', amount_paid: 80000, date_paid: '2025-04-12', verified_by: 'Fr. Benedict', financial_year: 'FY 2025/2026' },
+        { id: 'dep-b2', church_id: 'station-gt', church_name: 'Gathaithi', amount_paid: 55000, date_paid: '2025-06-18', verified_by: 'Chairperson', financial_year: 'FY 2025/2026' },
+        { id: 'dep-b3', church_id: 'station-kh', church_name: 'Kiaruhiu', amount_paid: 40000, date_paid: '2025-09-22', verified_by: 'Treasurer', financial_year: 'FY 2025/2026' },
+        { id: 'dep-b4', church_id: 'station-mt', church_name: 'Muthinga', amount_paid: 50000, date_paid: '2025-11-14', verified_by: 'Patron', financial_year: 'FY 2025/2026' }
+      ];
+      localStorage.setItem('gikumbo_deposits', JSON.stringify(defaultDeposits));
+
+      // Setup Special Project Stream Incomings
+      const defaultOther = [
+        { id: 'oth-a1', source_name: 'Youth Harambee Drive', amount: 150000, date_received: '2026-01-20', financial_year: 'FY 2026/2027' },
+        { id: 'oth-a2', source_name: 'Tee-shirt Sales Promotion', amount: 45000, date_received: '2026-03-12', financial_year: 'FY 2026/2027' },
+        { id: 'oth-b1', source_name: 'Car Wash Initiative', amount: 30000, date_received: '2025-08-10', financial_year: 'FY 2025/2026' },
+        { id: 'oth-b2', source_name: 'Parish Kitty Grant', amount: 80000, date_received: '2025-12-25', financial_year: 'FY 2025/2026' }
+      ];
+      localStorage.setItem('gikumbo_otherSources', JSON.stringify(defaultOther));
+
+      // Setup spendings / withdrawals
+      const defaultSpent = [
+        { id: 'wth-a1', amount: 40000, purpose: 'Diocesan Seminar Catering', approved_by: 'Youth Executive', date_spent: '2026-02-05', financial_year: 'FY 2026/2027' },
+        { id: 'wth-a2', amount: 15000, purpose: 'Sound System Maintenance', approved_by: 'Treasurer', date_spent: '2026-03-01', financial_year: 'FY 2026/2027' },
+        { id: 'wth-b1', amount: 75000, purpose: 'Annual Youth Camp Retreat', approved_by: 'Parish Priest', date_spent: '2025-10-18', financial_year: 'FY 2025/2026' },
+        { id: 'wth-b2', amount: 28000, purpose: 'Sports Tournament Jerseys', approved_by: 'Chairperson', date_spent: '2025-07-28', financial_year: 'FY 2025/2026' }
+      ];
+      localStorage.setItem('gikumbo_withdrawals', JSON.stringify(defaultSpent));
+
+      // Setup default Assistant password configurations
+      localStorage.setItem('gikumbo_assistantPassword', '1234');
+    }
+
+    // Load active state from local storage persistence
+    function fetchLoadedDatabase() {
+      if (!localStorage.getItem('gikumbo_financialYears')) {
+        seedFactoryDatabase();
+      }
+
+      appState.financialYears = JSON.parse(localStorage.getItem('gikumbo_financialYears'));
+      appState.churches = JSON.parse(localStorage.getItem('gikumbo_churches'));
+      appState.deposits = JSON.parse(localStorage.getItem('gikumbo_deposits'));
+      appState.otherSources = JSON.parse(localStorage.getItem('gikumbo_otherSources'));
+      appState.withdrawals = JSON.parse(localStorage.getItem('gikumbo_withdrawals'));
+      appState.assistantPassword = localStorage.getItem('gikumbo_assistantPassword') || '1234';
+
+      // Load selections from cached sessions
+      appState.selectedYear = localStorage.getItem('gikumbo_active_year') || appState.financialYears[0];
+      appState.theme = localStorage.getItem('gikumbo_active_theme') || 'dark';
+      appState.soundEnabled = (localStorage.getItem('gikumbo_audio_settings') !== 'muted');
+    }
+
+    // Save running arrays back to local storage
+    function persistStateToLocal() {
+      localStorage.setItem('gikumbo_financialYears', JSON.stringify(appState.financialYears));
+      localStorage.setItem('gikumbo_churches', JSON.stringify(appState.churches));
+      localStorage.setItem('gikumbo_deposits', JSON.stringify(appState.deposits));
+      localStorage.setItem('gikumbo_otherSources', JSON.stringify(appState.otherSources));
+      localStorage.setItem('gikumbo_withdrawals', JSON.stringify(appState.withdrawals));
+      localStorage.setItem('gikumbo_assistantPassword', appState.assistantPassword);
+      localStorage.setItem('gikumbo_active_year', appState.selectedYear);
+      localStorage.setItem('gikumbo_active_theme', appState.theme);
+      localStorage.setItem('gikumbo_audio_settings', appState.soundEnabled ? 'active' : 'muted');
+    }
+
+    // Acoustic sound sweep triggers
+    function triggerAcousticFeedback() {
+      if (appState.soundEnabled && typeof window !== 'undefined') {
+        try {
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const oscillator = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(280, audioCtx.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.12);
+          
+          gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+          
+          oscillator.start();
+          oscillator.stop(audioCtx.currentTime + 0.12);
+        } catch (e) {
+          // Play rules handles fallback
+        }
+      }
+    }
+
+    // Push dynamic Toast Alerts
+    function pushToastAlert(text, isAction = true) {
+      if (isAction) {
+        triggerAcousticFeedback();
+      }
+      const container = document.getElementById('toast-container');
+      const toastId = 'toast-' + Math.random().toString(36).substr(2, 9);
+      
+      const newToast = document.createElement('div');
+      newToast.id = toastId;
+      newToast.className = "pointer-events-auto bg-slate-900/95 border border-teal-500/40 text-teal-300 text-xs font-semibold px-4.5 py-3 rounded-2xl flex items-center justify-center gap-3 backdrop-blur-md shadow-[0_10px_35px_rgba(20,184,166,0.15)] select-none transition-all duration-300 opacity-0 translate-y-[-10px]";
+      newToast.innerHTML = `
+        <i data-lucide="sparkles" class="w-4 h-4 text-teal-400 rotate-12 shrink-0"></i>
+        <span>${text}</span>
+        <i data-lucide="x" class="w-3.5 h-3.5 text-slate-400 hover:text-white cursor-pointer ml-1" onclick="dismissToast('${toastId}')"></i>
+      `;
+      
+      container.appendChild(newToast);
+      lucide.createIcons();
+
+      // Trigger animation frame entering
+      setTimeout(() => {
+        newToast.classList.remove('opacity-0', 'translate-y-[-10px]');
+      }, 50);
+
+      // Dismiss automatically
+      setTimeout(() => {
+        dismissToast(toastId);
+      }, 3500);
+    }
+
+    function dismissToast(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('opacity-0', 'translate-y-[-10px]');
+        setTimeout(() => el.remove(), 300);
+      }
+    }
+
+    // Handle Year Selection changes and render new datasets
+    function setSelectedYear(year) {
+      appState.selectedYear = year;
+      persistStateToLocal();
+      pushToastAlert(`Timeline altered to: ${year}`);
+      
+      // Sync year selectors
+      const destSelect = document.getElementById('desktop-year-select');
+      const mobSelect = document.getElementById('mobile-year-select');
+      const dbSelect = document.getElementById('dashboard-year-select');
+      if (destSelect) destSelect.value = year;
+      if (mobSelect) mobSelect.value = year;
+      if (dbSelect) dbSelect.value = year;
+
+      recalculateAndCommitUI();
+    }
+
+    // Handle layout page views selections
+    function setActiveTab(tabId) {
+      appState.activeTab = tabId;
+      triggerAcousticFeedback();
+      
+      // Close mobile drawer if active or open
+      appState.isMobileMenuOpen = false;
+      document.getElementById('mobile-drawer-menu').classList.add('hidden');
+      document.getElementById('mobile-menu-icon').setAttribute('data-lucide', 'menu');
+      
+      // Update pages visibility
+      const tabs = ['dashboard', 'churches', 'other', 'expenditures'];
+      tabs.forEach(t => {
+        const page = document.getElementById(`page-${t}`);
+        if (page) {
+          if (t === tabId) {
+            page.classList.remove('hidden');
+          } else {
+            page.classList.add('hidden');
+          }
+        }
+
+        // Active layout design classes desktop side navigation Menu Buttons
+        const button = document.getElementById(`tab-btn-${t}`);
+        if (button) {
+          if (t === tabId) {
+            button.className = "group w-full p-3.5 rounded-2xl border transition-all duration-200 flex items-center gap-3 text-left bg-gradient-to-r from-teal-500/10 to-indigo-500/5 border-teal-500/40 text-teal-300 shadow-md";
+            button.querySelector('svg').className.baseVal = "w-5 h-5 text-teal-400 transition-transform duration-200 group-hover:scale-110";
+          } else {
+            button.className = "group w-full p-3.5 rounded-2xl border transition-all duration-200 flex items-center gap-3 text-left border-transparent bg-transparent hover:border-slate-800/40 text-slate-400 hover:text-slate-200 hover:bg-slate-950/40";
+            button.querySelector('svg').className.baseVal = "w-5 h-5 text-slate-500 transition-transform duration-200 group-hover:scale-110";
+          }
+        }
+      });
+
+      // Show toast to guide user
+      const tabLabels = { dashboard: 'Wallet Metrics', churches: 'Local Stations', other: 'Other Streams', expenditures: 'Audit Drawings' };
+      pushToastAlert(`Showing ${tabLabels[tabId] || tabId} list desk`, false);
+
+      lucide.createIcons();
+      recalculateAndCommitUI();
+    }
+
+    // Handle dynamic theme changes
+    function rotateThemeMode() {
+      const themes = ['dark', 'light', 'slate'];
+      const currentIndex = themes.indexOf(appState.theme);
+      const nextIndex = (currentIndex + 1) % themes.length;
+      appState.theme = themes[nextIndex];
+      persistStateToLocal();
+
+      // Apply body classes
+      const body = document.body;
+      body.className = "min-h-screen flex flex-col relative transition-colors duration-300";
+      
+      const themeLabelElement = document.getElementById('sidebar-theme-label');
+
+      if (appState.theme === 'dark') {
+        body.classList.add('bg-[#090d16]', 'text-[#cbd5e1]');
+        if (themeLabelElement) themeLabelElement.innerText = "Cosmos";
+        pushToastAlert("Paint profile altered: Deep Cosmic", true);
+      } else if (appState.theme === 'slate') {
+        body.classList.add('bg-[#0f172a]', 'text-[#e2e8f0]');
+        if (themeLabelElement) themeLabelElement.innerText = "Slate";
+        pushToastAlert("Paint profile altered: Steel Slate", true);
+      } else {
+        body.classList.add('bg-[#f8fafc]', 'text-[#334155]');
+        if (themeLabelElement) themeLabelElement.innerText = "Light Onyx";
+        pushToastAlert("Paint profile altered: Pristine Light", true);
+      }
+    }
+
+    // Music click toggles
+    function toggleAudioMute() {
+      appState.soundEnabled = !appState.soundEnabled;
+      persistStateToLocal();
+      
+      const deskBtn = document.getElementById('desktop-mute-btn');
+      const mobBtn = document.getElementById('mobile-mute-toggle');
+      
+      if (appState.soundEnabled) {
+        if (deskBtn) {
+          deskBtn.className = "p-2.5 border rounded-xl flex flex-col items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider hover:border-slate-750 cursor-pointer bg-teal-500/10 border-teal-500/20 text-teal-300";
+          deskBtn.innerHTML = `<i data-lucide="volume-2" class="w-4 h-4 text-emerald-400 animate-bounce"></i><span>Acoustics</span>`;
+        }
+        if (mobBtn) {
+          mobBtn.className = "px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all bg-teal-500/10 border border-teal-500/20 text-teal-300";
+          mobBtn.innerText = "On";
+        }
+        pushToastAlert("Acoustics feedback buzzer: Unmuted", true);
+      } else {
+        if (deskBtn) {
+          deskBtn.className = "p-2.5 border border-slate-850 bg-slate-950 rounded-xl text-slate-500 hover:text-white flex flex-col items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer";
+          deskBtn.innerHTML = `<i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i><span>Muted</span>`;
+        }
+        if (mobBtn) {
+          mobBtn.className = "px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all bg-slate-900 border border-slate-805 text-slate-500";
+          mobBtn.innerText = "Muted";
+        }
+        pushToastAlert("Acoustics feedback buzzer: Silent", false);
+      }
+      lucide.createIcons();
+    }
+
+    // Mobile toggle menus
+    function toggleMobileMenu() {
+      appState.isMobileMenuOpen = !appState.isMobileMenuOpen;
+      const menu = document.getElementById('mobile-drawer-menu');
+      const icon = document.getElementById('mobile-menu-icon');
+      
+      if (appState.isMobileMenuOpen) {
+        menu.classList.remove('hidden');
+        icon.setAttribute('data-lucide', 'x');
+        triggerAcousticFeedback();
+      } else {
+        menu.classList.add('hidden');
+        icon.setAttribute('data-lucide', 'menu');
+      }
+      lucide.createIcons();
+    }
+
+    // Interactive Administrative Vault Opening
+    function openAdministration() {
+      triggerAcousticFeedback();
+      const modal = document.getElementById('admin-vault-modal');
+      modal.classList.remove('hidden');
+      
+      // Focus Key Input if unauthenticated
+      if (!appState.isAdminAuthenticated) {
+        document.getElementById('vault-auth-view').classList.remove('hidden');
+        document.getElementById('vault-workspace-view').classList.add('hidden');
+        setTimeout(() => {
+          document.getElementById('vault-pass-input').focus();
+        }, 150);
+      } else {
+        document.getElementById('vault-auth-view').classList.add('hidden');
+        document.getElementById('vault-workspace-view').classList.remove('hidden');
+        renderAdminSubTabContent();
+      }
+    }
+
+    function closeAdministration() {
+      document.getElementById('admin-vault-modal').classList.add('hidden');
+      triggerAcousticFeedback();
+    }
+
+    // Verify Passkey
+    function verifyVaultAuthentication() {
+      const input = document.getElementById('vault-pass-input');
+      const errorMsg = document.getElementById('vault-auth-error');
+      const enteredPass = input.value.trim();
+
+      errorMsg.classList.add('hidden');
+
+      if (enteredPass === appState.masterPassword) {
+        appState.isAdminAuthenticated = true;
+        appState.isMasterUser = true;
+        
+        document.getElementById('vault-auth-view').classList.add('hidden');
+        document.getElementById('vault-workspace-view').classList.remove('hidden');
+        document.getElementById('vault-user-role').innerText = "Role: Master Administrator";
+        
+        // Show Purge configurations if master admin
+        document.getElementById('cfg-master-purge-container').classList.remove('hidden');
+        
+        pushToastAlert("Permission verified. Welcome Father Fabian!", true);
+        renderAdminSubTabContent();
+      } else if (enteredPass === appState.assistantPassword) {
+        appState.isAdminAuthenticated = true;
+        appState.isMasterUser = false;
+        
+        document.getElementById('vault-auth-view').classList.add('hidden');
+        document.getElementById('vault-workspace-view').classList.remove('hidden');
+        document.getElementById('vault-user-role').innerText = "Role: Assistant Executive";
+        
+        // Hide Purge configurations if assistant
+        document.getElementById('cfg-master-purge-container').classList.add('hidden');
+
+        pushToastAlert("Assistant Permission verified successfully.", true);
+        renderAdminSubTabContent();
+      } else {
+        errorMsg.innerText = "Access Denied: Invalid Secure Passkey!";
+        errorMsg.classList.remove('hidden');
+        input.value = "";
+        input.focus();
+        triggerAcousticFeedback();
+      }
+    }
+
+    // Setup Admin inner accordion tabs
+    function setAdminSubTab(tab) {
+      appState.adminActiveSubTab = tab;
+      triggerAcousticFeedback();
+      renderAdminSubTabContent();
+    }
+
+    function renderAdminSubTabContent() {
+      const subTabs = ['deposit', 'other', 'withdrawal', 'audits', 'configs'];
+      subTabs.forEach(st => {
+        const form = document.getElementById(`admin-form-${st}`);
+        const tabBtn = document.getElementById(`admin-tab-${st}`);
+        if (form) {
+          if (st === appState.adminActiveSubTab) {
+            form.classList.remove('hidden');
+          } else {
+            form.classList.add('hidden');
+          }
+        }
+        if (tabBtn) {
+          if (st === appState.adminActiveSubTab) {
+            tabBtn.className = "px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer text-teal-300 border-teal-500/30 bg-teal-500/10 font-bold";
+          } else {
+            tabBtn.className = "px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer text-slate-400 border-slate-80d bg-slate-950 font-semibold";
+          }
+        }
+      });
+
+      // Special rendering hooks inside Admin sheets
+      if (appState.adminActiveSubTab === 'deposit') {
+        const optionSelect = document.getElementById('form-dep-church');
+        optionSelect.innerHTML = appState.churches.map(c => `<option value="${c.id}" class="bg-slate-900">${c.church_name} Station</option>`).join('');
+        document.getElementById('form-dep-date').value = new Date().toISOString().split('T')[0];
+      } else if (appState.adminActiveSubTab === 'other') {
+        document.getElementById('form-oth-date').value = new Date().toISOString().split('T')[0];
+      } else if (appState.adminActiveSubTab === 'withdrawal') {
+        document.getElementById('form-with-date').value = new Date().toISOString().split('T')[0];
+      } else if (appState.adminActiveSubTab === 'audits') {
+        renderDeletableAuditLogs();
+      } else if (appState.adminActiveSubTab === 'configs') {
+        document.getElementById('cfg-pass-input').value = appState.assistantPassword;
+      }
+      lucide.createIcons();
+    }
+
+    // Toggle Auditing list scopes
+    function setAuditSubData(scope) {
+      appState.auditSubData = scope;
+      triggerAcousticFeedback();
+      
+      const subButtons = ['deposits', 'other', 'withdrawals'];
+      subButtons.forEach(btn => {
+        const el = document.getElementById(`audit-sub-${btn}`);
+        if (btn === scope) {
+          el.className = "py-1 rounded bg-teal-500/10 text-teal-300 font-extrabold";
+        } else {
+          el.className = "py-1 rounded bg-slate-950 text-slate-400";
+        }
+      });
+
+      renderDeletableAuditLogs();
+    }
+
+    // Render audit deletable record rows
+    function renderDeletableAuditLogs() {
+      const container = document.getElementById('audit-list-table-body');
+      container.innerHTML = "";
+
+      let items = [];
+      if (appState.auditSubData === 'deposits') {
+        items = appState.deposits.filter(d => d.financial_year === appState.selectedYear);
+        if (items.length === 0) {
+          container.innerHTML = `<p class="py-6 text-center text-xs text-slate-500">No deposit entries for ${appState.selectedYear}</p>`;
+          return;
+        }
+
+        container.innerHTML = items.map(item => `
+          <div class="bg-slate-950 p-3 rounded-2xl border border-slate-900 flex justify-between items-center text-xs select-none">
+            <div class="text-left leading-relaxed">
+              <span class="block font-black text-slate-200">${item.church_name} Station</span>
+              <span class="block text-[9.5px] text-slate-500">KSh ${item.amount_paid.toLocaleString()} • Verified: ${item.verified_by}</span>
+              <span class="block text-[8px] text-slate-600 font-mono mt-0.5">${item.date_paid}</span>
+            </div>
+            <button onclick="deleteLedgerRecord('deposits', '${item.id}')" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-slate-950 flex items-center justify-center transition border border-rose-500/20 cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+
+      } else if (appState.auditSubData === 'other') {
+        items = appState.otherSources.filter(o => o.financial_year === appState.selectedYear);
+         if (items.length === 0) {
+          container.innerHTML = `<p class="py-6 text-center text-xs text-slate-500">No project streams for ${appState.selectedYear}</p>`;
+          return;
+        }
+
+        container.innerHTML = items.map(item => `
+          <div class="bg-slate-950 p-3 rounded-2xl border border-slate-900 flex justify-between items-center text-xs select-none">
+            <div class="text-left leading-relaxed">
+              <span class="block font-black text-slate-200">${item.source_name}</span>
+              <span class="block text-[9.5px] text-slate-500">KSh ${item.amount.toLocaleString()}</span>
+              <span class="block text-[8px] text-slate-600 font-mono mt-0.5">${item.date_received}</span>
+            </div>
+            <button onclick="deleteLedgerRecord('otherSources', '${item.id}')" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-slate-950 flex items-center justify-center transition border border-rose-500/20 cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+
+      } else if (appState.auditSubData === 'withdrawals') {
+        items = appState.withdrawals.filter(w => w.financial_year === appState.selectedYear);
+         if (items.length === 0) {
+          container.innerHTML = `<p class="py-6 text-center text-xs text-slate-500">No spent drawings for ${appState.selectedYear}</p>`;
+          return;
+        }
+
+        container.innerHTML = items.map(item => `
+          <div class="bg-slate-950 p-3 rounded-2xl border border-slate-900 flex justify-between items-center text-xs select-none">
+            <div class="text-left leading-relaxed">
+              <span class="block font-black text-slate-200 truncate max-w-[200px]">${item.purpose}</span>
+              <span class="block text-[9.5px] text-slate-500">KSh ${item.amount.toLocaleString()} • Approved: ${item.approved_by}</span>
+              <span class="block text-[8px] text-slate-600 font-mono mt-0.5">${item.date_spent}</span>
+            </div>
+            <button onclick="deleteLedgerRecord('withdrawals', '${item.id}')" class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-slate-950 flex items-center justify-center transition border border-rose-500/20 cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    // Delete single record method
+    function deleteLedgerRecord(table, id) {
+      if (!confirm("Are you sure you wish to delete this entry from ledger database?")) {
+        return;
+      }
+
+      appState[table] = appState[table].filter(x => x.id !== id);
+      persistStateToLocal();
+      pushToastAlert("Record removed from active ledger database!");
+      
+      // Refresh displays
+      renderDeletableAuditLogs();
+      recalculateAndCommitUI();
+    }
+
+    // Forms handlers submit
+    function handleFormSubmitDeposit(e) {
+      e.preventDefault();
+      
+      const churchId = document.getElementById('form-dep-church').value;
+      const amount = Number(document.getElementById('form-dep-amount').value);
+      const date = document.getElementById('form-dep-date').value;
+      const officer = document.getElementById('form-dep-officer').value;
+
+      const churchObj = appState.churches.find(c => c.id === churchId);
+      if (!churchObj) return;
+
+      const newRecord = {
+        id: 'dep-gen-' + Math.random().toString(36).substr(2, 9),
+        church_id: churchId,
+        church_name: churchObj.church_name,
+        amount_paid: amount,
+        date_paid: date,
+        verified_by: officer,
+        financial_year: appState.selectedYear
+      };
+
+      appState.deposits.push(newRecord);
+      persistStateToLocal();
+      
+      // Reset form
+      document.getElementById('form-dep-amount').value = "";
+      document.getElementById('form-dep-officer').value = "";
+      
+      pushToastAlert(`Logged KSh ${amount.toLocaleString()} Collection successfully!`);
+      recalculateAndCommitUI();
+      closeAdministration();
+    }
+
+    function handleFormSubmitOther(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('form-oth-name').value;
+      const amount = Number(document.getElementById('form-oth-amount').value);
+      const date = document.getElementById('form-oth-date').value;
+
+      const newRecord = {
+        id: 'oth-gen-' + Math.random().toString(36).substr(2, 9),
+        source_name: name,
+        amount: amount,
+        date_received: date,
+        financial_year: appState.selectedYear
+      };
+
+      appState.otherSources.push(newRecord);
+      persistStateToLocal();
+
+      // Reset
+      document.getElementById('form-oth-name').value = "";
+      document.getElementById('form-oth-amount').value = "";
+
+      pushToastAlert(`Logged KSh ${amount.toLocaleString()} Stream successfully!`);
+      recalculateAndCommitUI();
+      closeAdministration();
+    }
+
+    function handleFormSubmitWithdrawal(e) {
+      e.preventDefault();
+
+      const amount = Number(document.getElementById('form-with-amount').value);
+      const purpose = document.getElementById('form-with-purpose').value;
+      const officer = document.getElementById('form-with-officer').value;
+      const date = document.getElementById('form-with-date').value;
+
+      const newRecord = {
+        id: 'wth-gen-' + Math.random().toString(36).substr(2, 9),
+        amount: amount,
+        purpose: purpose,
+        approved_by: officer,
+        date_spent: date,
+        financial_year: appState.selectedYear
+      };
+
+      appState.withdrawals.push(newRecord);
+      persistStateToLocal();
+
+      // Reset
+      document.getElementById('form-with-amount').value = "";
+      document.getElementById('form-with-purpose').value = "";
+      document.getElementById('form-with-officer').value = "";
+
+      pushToastAlert(`Disbursed KSh ${amount.toLocaleString()} Spendings drawing!`);
+      recalculateAndCommitUI();
+      closeAdministration();
+    }
+
+    // Config setup actions
+    function addNewFiscalYear() {
+      const input = document.getElementById('cfg-year-input');
+      const text = input.value.trim();
+      
+      if (!text) return;
+      if (appState.financialYears.includes(text)) {
+        alert("This fiscal timeline option already exists.");
+        return;
+      }
+
+      appState.financialYears.push(text);
+      appState.financialYears.sort().reverse();
+      persistStateToLocal();
+
+      input.value = "";
+      pushToastAlert(`Initialized new Timeline: ${text}`);
+      
+      buildDynamicYearDropdowns();
+      setSelectedYear(text);
+    }
+
+    function updateAssistantPrivateKey() {
+      const input = document.getElementById('cfg-pass-input');
+      const text = input.value.trim();
+      
+      if (!text) return;
+      appState.assistantPassword = text;
+      persistStateToLocal();
+      
+      pushToastAlert("Assistant Security Passcode altered!", true);
+    }
+
+    function triggerAbsoluteLedgerPurge() {
+      if (confirm("CRITICAL WARNING: This will purge ALL customized collections, incomes streams, and spendings records, resetting ledger. Proceed?")) {
+        localStorage.clear();
+        seedFactoryDatabase();
+        fetchLoadedDatabase();
+        
+        // Reload all layouts
+        buildDynamicYearDropdowns();
+        recalculateAndCommitUI();
+        appState.isAdminAuthenticated = false;
+        closeAdministration();
+        pushToastAlert("Database factory defaults restored!");
+      }
+    }
+
+
+    // Build Dynamic Years Select lists options
+    function buildDynamicYearDropdowns() {
+      const dSelect = document.getElementById('desktop-year-select');
+      const mSelect = document.getElementById('mobile-year-select');
+      const dbSelect = document.getElementById('dashboard-year-select');
+
+      const options = appState.financialYears.map(yr => `<option value="${yr}" class="bg-slate-900 text-slate-200">${yr}</option>`).join('');
+      
+      if (dSelect) {
+        dSelect.innerHTML = options;
+        dSelect.value = appState.selectedYear;
+      }
+      if (mSelect) {
+        mSelect.innerHTML = options;
+        mSelect.value = appState.selectedYear;
+      }
+      if (dbSelect) {
+        dbSelect.innerHTML = options;
+        dbSelect.value = appState.selectedYear;
+      }
+    }
+
+
+    // Recalculates database sums and re-renders active screen panels content
+    function recalculateAndCommitUI() {
+      const activeYear = appState.selectedYear;
+      
+      // Filters list
+      const yearDeposits = appState.deposits.filter(d => d.financial_year === activeYear);
+      const yearOther = appState.otherSources.filter(o => o.financial_year === activeYear);
+      const yearWithdrawals = appState.withdrawals.filter(w => w.financial_year === activeYear);
+
+      // Compute aggregates
+      const totalDeposits = yearDeposits.reduce((sum, item) => sum + item.amount_paid, 0);
+      const totalOther = yearOther.reduce((sum, item) => sum + item.amount, 0);
+      const totalWithdrawals = yearWithdrawals.reduce((sum, item) => sum + item.amount, 0);
+      
+      const collectionsTotalReceivedInflow = totalDeposits + totalOther;
+      const liveNetFundsBalance = collectionsTotalReceivedInflow - totalWithdrawals;
+
+      // Update Desktop sidebar balance widgets
+      document.getElementById('sidebar-cumulative-balance').innerText = `KSh ${liveNetFundsBalance.toLocaleString()}.00`;
+      document.getElementById('sidebar-capsule-received').innerText = `Rec: KSh ${collectionsTotalReceivedInflow.toLocaleString()}`;
+      document.getElementById('sidebar-capsule-spent').innerText = `Spent: KSh ${totalWithdrawals.toLocaleString()}`;
+
+      // --- RENDER SCREEN DASHBOARD PAGE VIBRANCY ---
+      document.getElementById('dashboard-live-balance').innerText = `KSh ${liveNetFundsBalance.toLocaleString()}.00`;
+      document.getElementById('dashboard-total-deposits').innerText = `KSh ${totalDeposits.toLocaleString()}.00`;
+      document.getElementById('dashboard-total-streams').innerText = `KSh ${totalOther.toLocaleString()}.00`;
+      document.getElementById('dashboard-total-spent').innerText = `KSh ${totalWithdrawals.toLocaleString()}.00`;
+
+      // spent card visual highlight if empty or high
+      const spentBox = document.getElementById('dashboard-spent-box');
+      if (totalWithdrawals > 0) {
+        spentBox.className = "bg-rose-500/5 border border-rose-500/25 p-4.5 rounded-3xl flex flex-col justify-between";
+      } else {
+        spentBox.className = "bg-slate-900 border border-slate-800/80 p-4.5 rounded-3xl flex flex-col justify-between";
+      }
+
+      // Parish Collections slider progress meter (Target KSh 350,000)
+      const targetMaxParishFundTrackGoal = 350000;
+      const fractionVal = Math.min((totalDeposits / targetMaxParishFundTrackGoal) * 100, 100);
+      const roundedPercentVal = Math.round(fractionVal);
+      
+      document.getElementById('dashboard-progress-percent-badge').innerText = `${roundedPercentVal}% Complete`;
+      document.getElementById('dashboard-progress-bar').style.width = `${fractionVal}%`;
+      document.getElementById('dashboard-progress-collected').innerText = totalDeposits.toLocaleString();
+
+      // Dynamic Render SVG Trend Chart
+      renderDynamicTimelineGraph(yearDeposits, yearWithdrawals);
+
+
+      // --- RENDER SCREEN CHURCHES PAGE STATIONS ---
+      const sortingValue = localStorage.getItem('gikumbo_sort_churches_by') || 'name';
+      renderChurchesPageContent(yearDeposits, sortingValue);
+
+
+      // --- RENDER SPECIAL PROJECTS STREAM PAGES ---
+      const streamsContainer = document.getElementById('other-sources-list-container');
+      const otherLabelBadge = document.getElementById('other-funds-counter');
+      otherLabelBadge.innerText = `${yearOther.length} Incoming Streams`;
+      if (yearOther.length === 0) {
+        streamsContainer.innerHTML = `
+          <div class="py-12 text-center text-slate-500 text-xs font-semibold border-2 border-dashed border-slate-850 rounded-3xl bg-slate-900/10">
+            No external Special Projects Streams registered for ${activeYear}
+          </div>
+        `;
+      } else {
+        streamsContainer.innerHTML = yearOther.map(stream => `
+          <div class="bg-slate-900 border border-slate-805/85 p-5 rounded-[24px] hover:border-slate-700 transition flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <div class="flex items-center gap-1.5 text-[9px] font-black text-purple-400 uppercase tracking-widest">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                <span>Special Stream</span>
+              </div>
+              <h4 class="font-extrabold text-white text-sm mt-1 tracking-tight">${stream.source_name}</h4>
+              <span class="block text-[8px] text-slate-500 font-mono mt-1">${stream.date_received} • Parish Youth kitty</span>
+            </div>
+            
+            <div class="text-right">
+              <span class="text-xs font-semibold text-slate-400 block sm:hidden">Received:</span>
+              <span class="text-sm font-black text-emerald-400 font-mono">KSh ${stream.amount.toLocaleString()}.00</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+
+      // --- RENDER AUDIT DRAWINGS SPENT PAGES ---
+      const spentContainer = document.getElementById('withdrawals-list-container');
+      if (yearWithdrawals.length === 0) {
+        spentContainer.innerHTML = `
+          <div class="py-12 text-center text-slate-500 text-xs font-semibold border-2 border-dashed border-slate-850 rounded-3xl bg-slate-900/10">
+            No authorized Drawing Spendings registered for ${activeYear}
+          </div>
+        `;
+      } else {
+        spentContainer.innerHTML = yearWithdrawals.map(drawItem => `
+          <div class="bg-slate-900 border border-slate-805/85 p-5 rounded-[24px] hover:border-rose-500/15 transition flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <div class="flex items-center gap-1.5 text-[9px] font-black text-rose-400 uppercase tracking-widest">
+                <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+                <span>Defrayed Drawing Out</span>
+              </div>
+              <h4 class="font-extrabold text-white text-sm mt-1 tracking-tight">${drawItem.purpose}</h4>
+              <span class="block text-[8px] text-slate-500 font-mono mt-1">${drawItem.date_spent} • Approval code: ${drawItem.approved_by}</span>
+            </div>
+            
+            <div class="text-right flex items-center gap-1.5">
+              <span class="text-sm font-black text-rose-400 font-mono">-KSh ${drawItem.amount.toLocaleString()}.00</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+
+    // Custom dynamic timeline coordinate SVG graph plotter
+    function renderDynamicTimelineGraph(activeDeposits, activeWithdrawals) {
+      const container = document.getElementById('chart-svg-container');
+      container.innerHTML = "";
+
+      // Group monthly amounts (Jul, Sep, Nov, Jan, Mar, May)
+      const dataPoints = [
+        { month: 'Jul', deposits: 0, spent: 0 },
+        { month: 'Sep', deposits: 0, spent: 0 },
+        { month: 'Nov', deposits: 0, spent: 0 },
+        { month: 'Jan', deposits: 0, spent: 0 },
+        { month: 'Mar', deposits: 0, spent: 0 },
+        { month: 'May', deposits: 0, spent: 0 }
+      ];
+
+      // Distribute deposits
+      activeDeposits.forEach(d => {
+        const mon = new Date(d.date_paid).getMonth(); // 0-11
+        if (mon === 6 || mon === 7) dataPoints[0].deposits += d.amount_paid; // jul-aug
+        else if (mon === 8 || mon === 9) dataPoints[1].deposits += d.amount_paid; // sep-oct
+        else if (mon === 10 || mon === 11) dataPoints[2].deposits += d.amount_paid; // nov-dec
+        else if (mon === 0 || mon === 1) dataPoints[3].deposits += d.amount_paid; // jan-feb
+        else if (mon === 2 || mon === 3) dataPoints[4].deposits += d.amount_paid; // mar-apr
+        else dataPoints[5].deposits += d.amount_paid; // may-jun
+      });
+
+      // Distribute withdrawals
+      activeWithdrawals.forEach(w => {
+        const mon = new Date(w.date_spent).getMonth();
+        if (mon === 6 || mon === 7) dataPoints[0].spent += w.amount;
+        else if (mon === 8 || mon === 9) dataPoints[1].spent += w.amount;
+        else if (mon === 10 || mon === 11) dataPoints[2].spent += w.amount;
+        else if (mon === 0 || mon === 1) dataPoints[3].spent += w.amount;
+        else if (mon === 2 || mon === 3) dataPoints[4].spent += w.amount;
+        else dataPoints[5].spent += w.amount;
+      });
+
+      // Cumulative curve calculation
+      let cumulativeDep = 0;
+      let cumulativeSpent = 0;
+      const points = dataPoints.map(dp => {
+        cumulativeDep += dp.deposits;
+        cumulativeSpent += dp.spent;
+        return {
+          month: dp.month,
+          deposits: cumulativeDep,
+          spent: cumulativeSpent
+        };
+      });
+
+      const maxVal = Math.max(
+        ...points.map(p => Math.max(p.deposits, p.spent)),
+        20000 // minimum scale threshold
+      );
+
+      const width = container.clientWidth || 320;
+      const height = 120;
+      const padX = 35;
+      const padY = 15;
+
+      const getX = (index) => padX + (index * (width - padX * 2)) / (points.length - 1);
+      const getY = (val) => height - padY - (val / maxVal) * (height - padY * 2);
+
+      let depositsPathPoints = "";
+      let spentPathPoints = "";
+      let depositsAreaPoints = `${getX(0)},${getY(0)} `;
+      
+      points.forEach((pt, idx) => {
+        const px = getX(idx);
+        const pyDep = getY(pt.deposits);
+        const pySpent = getY(pt.spent);
+        
+        depositsPathPoints += `${idx === 0 ? 'M' : 'L'}${px},${pyDep} `;
+        spentPathPoints += `${idx === 0 ? 'M' : 'L'}${px},${pySpent} `;
+        depositsAreaPoints += `${px},${pyDep} `;
+      });
+
+      depositsAreaPoints += `${getX(points.length - 1)},${height - padY} Z`;
+
+      // Build SVG nodes string
+      let svgContent = `
+        <svg viewBox="0 0 ${width} ${height}" width="100%" height="100%" class="overflow-visible select-none">
+          <!-- Grid Lines -->
+          <line x1="${padX}" y1="${getY(0)}" x2="${width - padX}" y2="${getY(0)}" stroke="#1e293b" stroke-width="1" stroke-linecap="round"></line>
+          <line x1="${padX}" y1="${getY(maxVal/2)}" x2="${width - padX}" y2="${getY(maxVal/2)}" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,4"></line>
+          <line x1="${padX}" y1="${getY(maxVal)}" x2="${width - padX}" y2="${getY(maxVal)}" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,4"></line>
+
+          <!-- Incomings Fill Area -->
+          <polyline points="${depositsAreaPoints}" fill="url(#grad-teal)" opacity="0.06"></polyline>
+
+          <!-- Trend Lines -->
+          <path d="${depositsPathPoints}" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="graph-path-deposits"></path>
+          <path d="${spentPathPoints}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="graph-path-withdrawals"></path>
+
+          <!-- Value Dots -->
+          ${points.map((pt, idx) => `
+            <circle cx="${getX(idx)}" cy="${getY(pt.deposits)}" r="3.5" fill="#090d16" stroke="#2dd4bf" stroke-width="2" class="cursor-pointer group hover:scale-125 transition-transform" title="Cumulative Inflows Jul-${pt.month}: KSh ${pt.deposits.toLocaleString()}">
+            </circle>
+            <circle cx="${getX(idx)}" cy="${getY(pt.spent)}" r="3" fill="#090d16" stroke="#f59e0b" stroke-width="2" class="cursor-pointer group hover:scale-125 transition-transform" title="Cumulative Outflows Jul-${pt.month}: KSh ${pt.spent.toLocaleString()}">
+            </circle>
+          `).join('')}
+
+          <!-- Month Axes -->
+          ${points.map((pt, idx) => `
+            <text x="${getX(idx)}" y="${height - 2}" fill="#64748b" font-size="8" font-family="Space Grotesk" font-weight="extrabold" text-anchor="middle">${pt.month}</text>
+          `).join('')}
+
+          <!-- Gradient definitions -->
+          <defs>
+            <linearGradient id="grad-teal" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2dd4bf"></stop>
+              <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+        </svg>
+      `;
+
+      container.innerHTML = svgContent;
+    }
+
+
+    // Render constituent stations on selection list
+    function renderChurchesPageContent(yearDeposits, sortingValue) {
+      const parentGrid = document.getElementById('churches-cards-grid');
+      parentGrid.innerHTML = "";
+
+      const queryTerm = document.getElementById('church-search-input').value.toLowerCase().trim();
+
+      // Compute sub totals for each church
+      let results = appState.churches.map(c => {
+        const churchDeposits = yearDeposits.filter(d => d.church_id === c.id);
+        const totalPaid = churchDeposits.reduce((sum, item) => sum + item.amount_paid, 0);
+        const progressFrac = c.target_amount > 0 ? Math.min((totalPaid / c.target_amount) * 100, 100) : 0;
+        
+        return {
+          ...c,
+          collected: totalPaid,
+          progress: progressFrac
+        };
+      });
+
+      // Filter by search terms
+      if (queryTerm) {
+        results = results.filter(ch => ch.church_name.toLowerCase().includes(queryTerm));
+      }
+
+      if (results.length === 0) {
+        parentGrid.innerHTML = `
+          <div class="py-12 text-center text-slate-500 text-xs font-semibold border-2 border-dashed border-slate-850 rounded-3xl bg-slate-900/10">
+            No local station/church matches "${queryTerm}"
+          </div>
+        `;
+        return;
+      }
+
+      // Sort
+      results.sort((a, b) => {
+        if (sortingValue === 'name') {
+          return a.church_name.localeCompare(b.church_name);
+        } else if (sortingValue === 'progress') {
+          return b.progress - a.progress;
+        } else if (sortingValue === 'target') {
+          return b.target_amount - a.target_amount;
+        }
+        return 0;
+      });
+
+      // Map to nodes
+      parentGrid.innerHTML = results.map(church => {
+        const isCompleted = church.progress >= 100;
+        return `
+          <div class="bg-slate-900 border border-slate-805/85 rounded-3xl p-5 hover:border-slate-700 transition flex flex-col justify-between relative overflow-hidden select-none">
+            
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <div class="flex items-center gap-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                  <i data-lucide="landmark" class="w-3.5 h-3.5 text-slate-500"></i>
+                  <span>Constituent Station</span>
+                </div>
+                <h3 class="font-extrabold text-[#cbd5e1] text-base mt-1.5 font-display tracking-tight">${church.church_name} Church</h3>
+              </div>
+
+              ${isCompleted ? `
+                <div class="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[9px] font-black px-2.5 py-1 rounded-full flex items-center gap-1 uppercase tracking-wider select-none">
+                  <i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-400"></i>
+                  <span>Fulfilled</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Completeness Slider Segment -->
+            <div class="mt-4.5">
+              <div class="flex justify-between items-center text-[10px] text-slate-400 font-semibold mb-2">
+                <span>Progress: KSh <strong class="text-white font-mono">${church.collected.toLocaleString()}</strong></span>
+                <span class="text-teal-400 font-mono">${Math.round(church.progress)}%</span>
+              </div>
+              
+              <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                <div class="h-full bg-teal-400 rounded-full" style="width: ${church.progress}%"></div>
+              </div>
+
+              <!-- Targets totals footer -->
+              <div class="flex justify-between items-center text-[9px] font-bold uppercase text-slate-500 mt-2.5 tracking-wider pt-2 border-t border-slate-950">
+                <span>Raised: ${Math.round(church.collected / 1000)}k</span>
+                <span>Active Target: KSh ${church.target_amount.toLocaleString()}</span>
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Interactive Sorting switches
+    function sortChurchesBy(field) {
+      localStorage.setItem('gikumbo_sort_churches_by', field);
+      triggerAcousticFeedback();
+      
+      const sortingChips = ['name', 'progress', 'target'];
+      sortingChips.forEach(chip => {
+        const el = document.getElementById(`sort-chip-${chip}`);
+        if (chip === field) {
+          el.className = "px-3.5 py-1.5 rounded-full border text-[10px] uppercase font-black tracking-wider transition-all flex items-center gap-1.5 cursor-pointer bg-teal-500/15 border-teal-500/30 text-teal-300";
+        } else {
+          el.className = "px-3.5 py-1.5 rounded-full border text-[10px] uppercase font-black tracking-wider transition-all flex items-center gap-1.5 cursor-pointer bg-slate-950 border-slate-80d text-slate-400";
+        }
+      });
+
+      const yearDeposits = appState.deposits.filter(d => d.financial_year === appState.selectedYear);
+      renderChurchesPageContent(yearDeposits, field);
+    }
+
+    // Handle Live Typing Search Church filter
+    function triggerChurchSearchFilter() {
+      const yearDeposits = appState.deposits.filter(d => d.financial_year === appState.selectedYear);
+      const sortingValue = localStorage.getItem('gikumbo_sort_churches_by') || 'name';
+      renderChurchesPageContent(yearDeposits, sortingValue);
+    }
+
+
+    // System Initialization & Clock running
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchLoadedDatabase();
+      
+      // Load Year Dropdowns options
+      buildDynamicYearDropdowns();
+      
+      // Recalculate numbers and render screen displays
+      recalculateAndCommitUI();
+
+      // Trigger Theme checks
+      const activeBody = document.body;
+      const themeLabelElement = document.getElementById('sidebar-theme-label');
+      if (appState.theme === 'dark') {
+        activeBody.className = "bg-[#090d16] text-[#cbd5e1] min-h-screen flex flex-col relative transition-colors duration-300";
+        if (themeLabelElement) themeLabelElement.innerText = "Cosmos";
+      } else if (appState.theme === 'slate') {
+        activeBody.className = "bg-[#0f172a] text-[#e2e8f0] min-h-screen flex flex-col relative transition-colors duration-300";
+        if (themeLabelElement) themeLabelElement.innerText = "Slate";
+      } else {
+        activeBody.className = "bg-[#f8fafc] text-[#334155] min-h-screen flex flex-col relative transition-colors duration-300";
+        if (themeLabelElement) themeLabelElement.innerText = "Onyx";
+      }
+
+      // Sync mute statuses
+      const dBtn = document.getElementById('desktop-mute-btn');
+      const mBtn = document.getElementById('mobile-mute-toggle');
+      if (!appState.soundEnabled) {
+        if (dBtn) {
+          dBtn.className = "p-2.5 border border-slate-850 bg-slate-950 rounded-xl text-slate-500 hover:text-white flex flex-col items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer";
+          dBtn.innerHTML = `<i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i><span>Muted</span>`;
+        }
+        if (mBtn) {
+          mBtn.className = "px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all bg-slate-900 border border-slate-805 text-slate-500";
+          mBtn.innerText = "Muted";
+        }
+      }
+
+      // Lucide initialize vector icons
+      lucide.createIcons();
+
+      // Fade out Loader after simulated delay matches React
+      setTimeout(() => {
+        const loader = document.getElementById('splash-loader');
+        loader.classList.add('opacity-0');
+        setTimeout(() => loader.remove(), 500);
+      }, 1000);
+
+      // Start Real-time Clock Sync
+      runClockSimulation();
+    });
+
+    // Real-time Clock running simulations
+    function runClockSimulation() {
+      const clockEl = document.getElementById('desktop-sync-clock');
+      
+      const updateClockNode = () => {
+        const now = new Date();
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        if (clockEl) clockEl.innerText = `${hours}:${minutes}`;
+      };
+
+      updateClockNode();
+      setInterval(updateClockNode, 30000);
+    }
+  </script>
+
+</body>
+</html>
