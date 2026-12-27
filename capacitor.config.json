@@ -1,0 +1,12 @@
+{
+  "appId": "com.stjosephgikumbo.finance",
+  "appName": "St Joseph Finance",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#070e1e",
+    "allowMixedContent": false
+  }
+}

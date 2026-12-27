@@ -1,0 +1,25 @@
+{
+  "name": "St Joseph Gikumbo Finance Dashboard",
+  "short_name": "St Joseph Finance",
+  "description": "Financial tracking and ledger application for Saint Joseph Gikumbo Catholic Church Youths.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070e1e",
+  "theme_color": "#070e1e",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
